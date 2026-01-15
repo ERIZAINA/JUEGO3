@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Educativo HTA - Personal Sanitario</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-pink-200 min-h-screen flex items-center justify-center">
+
+<!-- Ranking top 10 -->
+<div class="fixed top-4 right-4 bg-white p-4 rounded-xl shadow-xl w-64 text-sm">
+  <h3 class="font-bold mb-2">🏆 Ranking</h3>
+  <ul id="ranking"></ul>
+</div>
+
+<!-- Tarjeta central -->
+<div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-2xl text-center">
+
+  <!-- Pantalla inicio -->
+  <div id="inicio">
+    <div class="text-6xl mb-4">😊</div>
+    <h1 class="text-xl font-bold mb-4">¡Hola! Contesta a estas preguntas y aprendamos juntos</h1>
+    <input id="nombre" class="border p-2 rounded w-full mb-4" placeholder="Escribe tu nombre">
+    <button onclick="comenzar()" class="bg-blue-300 rounded-full px-6 py-2 hover:bg-yellow-400 hover:text-white">
+      Comenzar
+    </button>
+  </div>
+
+  <!-- Pantalla juego -->
+  <div id="juego" class="hidden">
+    <div id="emoji" class="text-6xl mb-2">🙂</div>
+    <div id="nivelTitulo" class="font-bold mb-2"></div>
+    <div id="puntuacion" class="mb-2">Puntos: 100</div>
+    <p id="pregunta" class="font-semibold mb-4"></p>
+    <div id="opciones" class="space-y-2"></div>
+    <div id="feedback" class="mt-4 font-semibold"></div>
+  </div>
+
+  <!-- Pantalla final -->
+  <div id="final" class="hidden">
+    <div class="text-6xl mb-4">🎉</div>
+    <p id="mensajeFinal" class="mb-4"></p>
+    <button onclick="reiniciar()" class="bg-blue-300 rounded-full px-6 py-2 hover:bg-yellow-400 hover:text-white">
+      Volver a jugar
+    </button>
+  </div>
+</div>
+
+<script>
+/* ==================== VARIABLES ==================== */
+let jugador = "";
+let puntos = 100;
+let nivelActual = 0;
+let preguntaActual = 0;
+
+/* ==================== NIVELES ==================== */
+
+/* NIVEL 0 – Búsqueda bibliográfica */
+const nivel0 = {
+  titulo: "Nivel 0 – Búsqueda bibliográfica sobre HTA",
+  preguntas: [
+    {p:"Antes de analizar mis datos de HTA en consulta, lo primero que hago es:",o:["Buscar prevalencia publicada","Calcular medias","Comparar con otro centro"],c:0,fc:"Muy bien. La búsqueda bibliográfica contextualiza tus datos.",fi:"Sin bibliografía, los datos pierden sentido clínico."},
+    {p:"Para buscar prevalencia de HTA uso:",o:["Hypertension AND prevalence AND primary care","Hypertension AND ICU","Blood pressure AND surgery"],c:0,fc:"Correcto. Términos específicos y contexto adecuado.",fi:"Estos términos no reflejan Atención Primaria."},
+    {p:"El diseño típico de los estudios de prevalencia es:",o:["Transversal","Ensayo clínico","Caso-control"],c:0,fc:"Exacto. Captan una fotografía poblacional.",fi:"Otros diseños responden a otras preguntas."},
+    {p:"Comparo mis datos con estudios porque:",o:["Valido resultados","Modifico mis datos","Evito análisis"],c:0,fc:"Bien. Comparar ayuda a interpretar.",fi:"Nunca se deben modificar datos."},
+    {p:"La definición de HTA es importante porque:",o:["Afecta a la prevalencia","No influye","Solo es legal"],c:0,fc:"Correcto. Distintas definiciones cambian resultados.",fi:"Influye directamente."},
+    {p:"Una búsqueda reproducible implica:",o:["Describir estrategia","Buscar rápido","Usar intuición"],c:0,fc:"Exacto. Permite evaluación externa.",fi:"La intuición no es método científico."},
+    {p:"Las guías clínicas usan prevalencia para:",o:["Planificar","Diagnosticar","Prescribir"],c:0,fc:"Correcto. Dimensionan el problema.",fi:"No diagnostican pacientes."},
+    {p:"La literatura me ayuda a:",o:["Interpretar mis resultados","Cambiar datos","Evitar estadística"],c:0,fc:"Muy bien. Aporta contexto.",fi:"No sustituye análisis."},
+    {p:"Una buena revisión debe ser:",o:["Actualizada","Rápida","Casual"],c:0,fc:"Correcto. Actualización es clave.",fi:"La casualidad no vale."},
+    {p:"Este nivel demuestra:",o:["Formación basada en evidencia","Memoria","Suerte"],c:0,fc:"Exacto. Es base del método científico.",fi:"No es azar."}
+  ]
+};
+
+/* NIVEL 1 – Prevalencia en consulta */
+const nivel1 = {
+  titulo: "Nivel 1 – Prevalencia en consulta",
+  preguntas:[
+    {p:"Reviso 200 pacientes, 58 con HTA. ¿Prevalencia en consulta?", o:["29%","58%","71%"], c:0, fc:"Correcto. 58/200 = 29%", fi:"Prevalencia = casos/total."},
+    {p:"Decimal de prevalencia:", o:["0.29","0.58","0.71"], c:0, fc:"Correcto. Decimal = 0.29", fi:"Valor decimal."},
+    {p:"¿Qué indica la prevalencia?", o:["Proporción de pacientes con HTA","Causalidad","Pronóstico exacto"], c:0, fc:"Correcto. Describe frecuencia en consulta.", fi:"No implica causalidad."},
+    {p:"Si la muestra es sesgada, la inferencia:", o:["No fiable","Igual","Más precisa"], c:0, fc:"Correcto. Sesgo afecta validez.",
